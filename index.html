@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Food Control</title>
+<style>
+  :root { --bg:#f4f6f8; --card:#fff; --ink:#1b2430; --mute:#5d6b7a; --line:#d9e0e7; --brand:#0b6b4f; --brand-ink:#fff; --err:#b3261e; --errbg:#fdecea; --okbg:#e6f4ee; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#12171c; --card:#1c242c; --ink:#eef2f6; --mute:#9aa8b6; --line:#2e3944; --brand:#2fb083; --brand-ink:#06251b; --err:#ff8a80; --errbg:#3a1d1b; --okbg:#173326; } }
+  * { box-sizing:border-box; }
+  html,body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  body { padding:env(safe-area-inset-top,0) 14px env(safe-area-inset-bottom,0); max-width:520px; margin:0 auto; }
+  header { display:flex; justify-content:space-between; align-items:center; padding:14px 0 6px; }
+  h1 { font-size:20px; margin:0; }
+  .lang { background:none; border:1px solid var(--line); color:var(--ink); border-radius:8px; padding:6px 10px; font-size:14px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; margin:10px 0; }
+  .seg { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .seg button { padding:14px 8px; border-radius:12px; border:2px solid var(--line); background:var(--card); color:var(--ink); font-size:15px; font-weight:600; }
+  .seg button.on { border-color:var(--brand); background:var(--okbg); }
+  label { display:block; font-weight:600; margin:12px 0 6px; }
+  input[type=text] { width:100%; padding:13px; border-radius:10px; border:1px solid var(--line); background:var(--bg); color:var(--ink); font-size:17px; text-transform:uppercase; }
+  input#other { text-transform:none; margin-top:8px; }
+  .chk { display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid var(--line); font-size:16px; }
+  .chk:last-of-type { border-bottom:0; }
+  .chk input { width:22px; height:22px; }
+  .go { width:100%; margin-top:16px; padding:16px; border:0; border-radius:12px; background:var(--brand); color:var(--brand-ink); font-size:18px; font-weight:700; }
+  .go.sec { background:var(--card); color:var(--ink); border:1px solid var(--line); }
+  #reader { width:100%; border-radius:12px; overflow:hidden; background:#000; min-height:260px; }
+  .msg { padding:14px; border-radius:12px; margin-top:12px; font-weight:600; }
+  .msg.err { background:var(--errbg); color:var(--err); }
+  .msg.ok { background:var(--okbg); }
+  .hint { color:var(--mute); font-size:14px; margin-top:10px; }
+  .big { font-size:22px; margin:4px 0; }
+  .hide { display:none !important; }
+  .spin { width:34px; height:34px; border:4px solid var(--line); border-top-color:var(--brand); border-radius:50%; animation:s 0.9s linear infinite; margin:10px auto; }
+  @keyframes s { to { transform:rotate(360deg); } }
+</style>
+</head>
+<body>
+<header>
+  <h1 data-i="title"></h1>
+  <button class="lang" id="langBtn">EN</button>
+</header>
+
+<div id="inapp" class="msg err hide" data-i="inapp"></div>
+
+<!-- FORM -->
+<section id="vForm">
+  <div class="card">
+    <div class="seg">
+      <button id="mGate" class="on" data-i="mGate"></button>
+      <button id="mCant" data-i="mCant"></button>
+    </div>
+
+    <label for="emp" data-i="empId"></label>
+    <input type="text" id="emp" autocomplete="off" autocapitalize="characters" inputmode="text">
+
+    <div id="itemsBox">
+      <label data-i="items"></label>
+      <label class="chk"><input type="checkbox" class="it" value="Nasi/Lunch box"> Nasi / Lunch box</label>
+      <label class="chk"><input type="checkbox" class="it" value="Snack"> Snack</label>
+      <label class="chk"><input type="checkbox" class="it" value="Minuman/Drink"> Minuman / Drink</label>
+      <label class="chk"><input type="checkbox" class="it" value="Buah/Fruit"> Buah / Fruit</label>
+      <label class="chk"><input type="checkbox" class="it" value="Lainnya/Other" id="itOther"> Lainnya / Other</label>
+      <input type="text" id="other" class="hide" maxlength="80" data-ph="otherPh">
+    </div>
+
+    <button class="go" id="scanBtn" data-i="scan"></button>
+    <div id="formMsg"></div>
+    <p class="hint" data-i="hintCam"></p>
+  </div>
+</section>
+
+<!-- SCAN -->
+<section id="vScan" class="hide">
+  <div class="card">
+    <p id="scanHint" style="margin-top:0;font-weight:600"></p>
+    <div id="reader"></div>
+    <button class="go sec" id="cancelBtn" data-i="cancel"></button>
+  </div>
+</section>
+
+<!-- WORKING -->
+<section id="vWork" class="hide">
+  <div class="card" style="text-align:center">
+    <div class="spin"></div>
+    <p id="workTxt"></p>
+  </div>
+</section>
+
+<!-- RESULT -->
+<section id="vRes" class="hide">
+  <div class="card">
+    <div id="resBox"></div>
+    <button class="go" id="againBtn" data-i="back"></button>
+  </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>
+// ====== PASTE YOUR APPS SCRIPT WEB APP URL HERE (ends with /exec) ======
+const API_URL = 'https://script.google.com/macros/s/AKfycbzHrwKyrO2PQfpsZjagE1t6PBDW5tzRUDbLtAPS_YLObcB02mXOk-yDTw0FZM8A1T6MPQ/exec';
+// =======================================================================
+
+const T = {
+  id: {
+    title:'Kontrol Makanan', mGate:'Pintu Masuk (Gate)', mCant:'Kantin', empId:'ID Karyawan', items:'Apa yang Anda bawa?',
+    otherPh:'Sebutkan barang lain', scan:'Scan QR', cancel:'Batal', back:'Kembali',
+    hintCam:'Kamera dan lokasi (GPS) harus diizinkan. Lokasi hanya dibaca saat scan.',
+    scanGate:'Arahkan kamera ke QR di Pintu Masuk', scanCant:'Arahkan kamera ke QR di Kantin',
+    gps:'Mengambil lokasi...', sending:'Mengirim...',
+    needId:'Isi ID Karyawan.', needItems:'Pilih barang yang dibawa.', needOther:'Tulis barang lainnya.',
+    camErr:'Kamera tidak bisa dibuka. Izinkan kamera, lalu buka halaman ini di Safari/Chrome.',
+    gpsErr:'Lokasi (GPS) tidak tersedia. Izinkan lokasi dan coba lagi.',
+    netErr:'Gagal terhubung ke server. Coba lagi.',
+    inapp:'Buka halaman ini di Safari atau Chrome (bukan di dalam WhatsApp/LINE/Facebook), kalau tidak kamera tidak bisa dipakai.',
+    okGate:'Tercatat di Pintu Masuk', okCant:'Check-in Kantin berhasil', at:'Pukul',
+    NO_EMP:'ID Karyawan tidak ditemukan.', BAD_CODE:'QR tidak berlaku (bukan QR hari ini).', WRONG_QR:'Ini QR yang salah. Gunakan QR yang sesuai tempat.',
+    NO_GPS:'Lokasi tidak terbaca. Coba lagi.', LOW_ACC:'Sinyal GPS kurang akurat. Pindah ke tempat terbuka dan coba lagi.',
+    TOO_FAR:'Anda terlalu jauh dari titik scan ({d} m).', DUP:'Anda sudah tercatat hari ini.', NO_ITEMS:'Barang bawaan belum diisi.',
+    NO_PASS:'Tidak ada catatan Pintu Masuk untuk HP ini hari ini. Scan di Pintu Masuk dulu, atau hubungi QA.',
+    PASS_EXPIRED:'Waktu dari Pintu Masuk sudah lewat. Hubungi QA.', TOO_SOON:'Terlalu cepat dari Pintu Masuk. Jalan ke kantin, lalu scan.',
+    OUT_OF_HOURS:'Check-in kantin di luar jam yang diizinkan.', BUSY:'Server sibuk. Coba lagi sebentar.', ERROR:'Terjadi kesalahan. Coba lagi.'
+  },
+  en: {
+    title:'Food Control', mGate:'Guardhouse (Gate)', mCant:'Canteen', empId:'Employee ID', items:'What are you bringing?',
+    otherPh:'Name the other item', scan:'Scan QR', cancel:'Cancel', back:'Back',
+    hintCam:'Camera and location (GPS) must be allowed. Location is only read at the moment of scanning.',
+    scanGate:'Point the camera at the QR at the Guardhouse', scanCant:'Point the camera at the QR at the Canteen',
+    gps:'Getting location...', sending:'Sending...',
+    needId:'Enter your Employee ID.', needItems:'Select what you are bringing.', needOther:'Write the other item.',
+    camErr:'Camera could not open. Allow camera access, then open this page in Safari/Chrome.',
+    gpsErr:'Location (GPS) is not available. Allow location and try again.',
+    netErr:'Could not reach the server. Try again.',
+    inapp:'Open this page in Safari or Chrome (not inside WhatsApp/LINE/Facebook), otherwise the camera will not work.',
+    okGate:'Recorded at the Guardhouse', okCant:'Canteen check-in successful', at:'At',
+    NO_EMP:'Employee ID not found.', BAD_CODE:"This QR is not valid (not today's QR).", WRONG_QR:'Wrong QR. Use the QR for this location.',
+    NO_GPS:'Location not read. Try again.', LOW_ACC:'GPS signal is not accurate enough. Move to an open area and try again.',
+    TOO_FAR:'You are too far from the scan point ({d} m).', DUP:'You are already recorded today.', NO_ITEMS:'Items not filled in.',
+    NO_PASS:'No Guardhouse record for this phone today. Scan at the Guardhouse first, or contact QA.',
+    PASS_EXPIRED:'Time since the Guardhouse scan has expired. Contact QA.', TOO_SOON:'Too soon after the Guardhouse. Walk to the canteen, then scan.',
+    OUT_OF_HOURS:'Canteen check-in is outside the allowed hours.', BUSY:'Server is busy. Try again shortly.', ERROR:'Something went wrong. Try again.'
+  }
+};
+
+let lang = localStorage.getItem('lang') || 'id';
+let mode = 'gate';
+let scanner = null;
+let busy = false;
+const $ = id => document.getElementById(id);
+const t = (k, d) => (T[lang][k] || T.en[k] || k).replace('{d}', d === undefined ? '' : d);
+
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-i]').forEach(el => el.textContent = t(el.dataset.i));
+  document.querySelectorAll('[data-ph]').forEach(el => el.placeholder = t(el.dataset.ph));
+  $('langBtn').textContent = lang === 'id' ? 'EN' : 'ID';
+  $('scanHint').textContent = mode === 'gate' ? t('scanGate') : t('scanCant');
+}
+$('langBtn').onclick = () => { lang = lang === 'id' ? 'en' : 'id'; localStorage.setItem('lang', lang); applyLang(); };
+
+function view(id) { ['vForm', 'vScan', 'vWork', 'vRes'].forEach(v => $(v).classList.toggle('hide', v !== id)); }
+function formMsg(type, text) { $('formMsg').innerHTML = text ? '<div class="msg ' + type + '"></div>' : ''; if (text) $('formMsg').firstChild.textContent = text; }
+
+function setMode(m) {
+  mode = m;
+  $('mGate').classList.toggle('on', m === 'gate');
+  $('mCant').classList.toggle('on', m === 'canteen');
+  $('itemsBox').classList.toggle('hide', m !== 'gate');
+  formMsg('', '');
+  applyLang();
+}
+$('mGate').onclick = () => setMode('gate');
+$('mCant').onclick = () => setMode('canteen');
+$('itOther').onchange = e => $('other').classList.toggle('hide', !e.target.checked);
+
+if (/FBAN|FBAV|Instagram|Line\/|MicroMessenger|; wv\)/i.test(navigator.userAgent)) $('inapp').classList.remove('hide');
+$('emp').value = localStorage.getItem('empId') || '';
+
+function deviceId() {
+  let d = localStorage.getItem('did');
+  if (!d) {
+    d = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'd' + Date.now() + Math.random().toString(16).slice(2);
+    localStorage.setItem('did', d);
+  }
+  return d;
+}
+
+function collectItems() {
+  const list = [];
+  document.querySelectorAll('.it:checked').forEach(c => {
+    if (c.id === 'itOther') {
+      const o = $('other').value.trim();
+      list.push(o ? 'Lainnya/Other: ' + o : 'Lainnya/Other');
+    } else list.push(c.value);
+  });
+  return list.join('; ');
+}
+
+async function stopScanner() {
+  if (scanner) {
+    try { await scanner.stop(); } catch (e) {}
+    try { scanner.clear(); } catch (e) {}
+    scanner = null;
+  }
+}
+
+$('scanBtn').onclick = async () => {
+  formMsg('', '');
+  const empId = $('emp').value.trim().toUpperCase().replace(/\s+/g, '');
+  if (!empId) return formMsg('err', t('needId'));
+  let items = '';
+  if (mode === 'gate') {
+    items = collectItems();
+    if (!items) return formMsg('err', t('needItems'));
+    if ($('itOther').checked && !$('other').value.trim()) return formMsg('err', t('needOther'));
+  }
+  localStorage.setItem('empId', empId);
+  busy = false;
+  view('vScan');
+  scanner = new Html5Qrcode('reader', { verbose: false });
+  try {
+    // Live camera only. No file/gallery scanning is used anywhere on this page.
+    await scanner.start({ facingMode: 'environment' }, { fps: 10, qrbox: { width: 240, height: 240 } },
+      text => onScanned(text, empId, items), () => {});
+  } catch (e) {
+    await stopScanner();
+    view('vForm');
+    formMsg('err', t('camErr'));
+  }
+};
+
+$('cancelBtn').onclick = async () => { await stopScanner(); view('vForm'); };
+$('againBtn').onclick = () => view('vForm');
+
+function bestPosition() {
+  return new Promise((resolve, reject) => {
+    if (!navigator.geolocation) return reject(new Error('nogeo'));
+    let best = null, done = false, wid = null, tm = null;
+    const finish = () => {
+      if (done) return; done = true;
+      navigator.geolocation.clearWatch(wid); clearTimeout(tm);
+      best ? resolve(best) : reject(new Error('timeout'));
+    };
+    wid = navigator.geolocation.watchPosition(p => {
+      if (!best || p.coords.accuracy < best.coords.accuracy) best = p;
+      if (p.coords.accuracy <= 25) finish();
+    }, err => {
+      if (!best && !done) { done = true; navigator.geolocation.clearWatch(wid); clearTimeout(tm); reject(err); }
+    }, { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 });
+    tm = setTimeout(finish, 10000);
+  });
+}
+
+async function onScanned(text, empId, items) {
+  if (busy) return;
+  busy = true;
+  await stopScanner();
+  view('vWork');
+  $('workTxt').textContent = t('gps');
+  let pos;
+  try { pos = await bestPosition(); }
+  catch (e) { return result(false, t('gpsErr')); }
+
+  $('workTxt').textContent = t('sending');
+  const body = {
+    action: mode, empId: empId, code: String(text).trim(), items: items,
+    lat: pos.coords.latitude, lng: pos.coords.longitude, acc: pos.coords.accuracy,
+    deviceId: deviceId(), passToken: localStorage.getItem('pass_' + empId) || ''
+  };
+  try {
+    // Plain-text body avoids a CORS preflight, which Apps Script does not answer.
+    const r = await fetch(API_URL, { method: 'POST', body: JSON.stringify(body) });
+    const j = await r.json();
+    if (j.ok) {
+      if (j.action === 'gate' && j.passToken) localStorage.setItem('pass_' + empId, j.passToken);
+      result(true, (j.action === 'gate' ? t('okGate') : t('okCant')), j.name, j.time);
+    } else {
+      result(false, t(j.code || 'ERROR', j.dist));
+    }
+  } catch (e) {
+    result(false, t('netErr'));
+  }
+}
+
+function result(ok, text, name, time) {
+  const b = $('resBox');
+  b.innerHTML = '';
+  const m = document.createElement('div');
+  m.className = 'msg ' + (ok ? 'ok' : 'err');
+  const h = document.createElement('div'); h.className = 'big'; h.textContent = (ok ? '\u2705 ' : '\u26A0\uFE0F ') + text;
+  m.appendChild(h);
+  if (ok) {
+    const p = document.createElement('div'); p.textContent = name + ' \u2022 ' + t('at') + ' ' + time;
+    m.appendChild(p);
+  }
+  b.appendChild(m);
+  view('vRes');
+}
+
+setMode('gate');
+</script>
+</body>
+</html>
